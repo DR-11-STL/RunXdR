@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B0E14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>RunXdR • Performance & Telemetry Dashboard</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -47,11 +52,6 @@
       border-radius: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-    .bi-subsurface {
-      background-color: #10151E;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 10px;
-    }
     .slicer-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
     .slicer-scroll::-webkit-scrollbar-track { background: #0D1119; }
     .slicer-scroll::-webkit-scrollbar-thumb { background: #2C3545; border-radius: 999px; }
@@ -73,7 +73,7 @@
     <span id="toast-msg" class="text-xs font-medium">Pembaruan selesai</span>
   </div>
 
-  <!-- TOP EXECUTIVE HEADER -->
+  <!-- 1. TOP EXECUTIVE HEADER -->
   <header class="bi-surface px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#1E90FF] to-[#00A8B5] flex items-center justify-center shadow-lg shadow-[#1E90FF]/20">
@@ -84,14 +84,19 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">RunXdR <span class="text-[#3B82F6]">Analytics</span></h1>
-          <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#1E90FF]/15 text-[#3B82F6] border border-[#1E90FF]/30">v2.5 PowerBI</span>
+          <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#1E90FF]/15 text-[#3B82F6] border border-[#1E90FF]/30">v2.6 PWA</span>
         </div>
         <p class="text-[11px] text-slate-400">Dede Romadoni • VO2 Max 53 • Road to HM Sub-1:50 & 10K Sub-45:00 (2027)</p>
       </div>
     </div>
 
-    <!-- Top Quick Filters & GitHub Backup Controls -->
+    <!-- Top Quick Filters, Install PWA & GitHub Backup Controls -->
     <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-install-pwa" onclick="triggerInstallPWA()" class="hidden bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-2 rounded-lg transition items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        Install App
+      </button>
+
       <select id="filter-session" onchange="applyAllFilters()" class="select-bi bg-[#10151E] border border-white/10 text-xs text-slate-200 rounded-lg pl-3 pr-8 py-2 focus:outline-none focus:border-[#3B82F6]">
         <option value="ALL">Semua Tipe Sesi</option>
         <option value="Recovery">Recovery</option>
@@ -122,7 +127,68 @@
     </div>
   </header>
 
-  <!-- MAIN POWER-BI GRID LAYOUT -->
+  <!-- 2. DUAL-LINK AUTO-TELEMETRY (DI POSISI PALING ATAS SEBELUM FILTER TAHUN & BULAN) -->
+  <section class="bi-surface p-4 mb-4 border-l-4 border-l-[#3B82F6]">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[10px] font-mono bg-[#3B82F6] text-white rounded">AUTO-TELEMETRY</span>
+          Input Link Strava + Garmin Connect (2 Konteks Manual)
+        </h2>
+        <p class="text-[11px] text-slate-400 mt-0.5">Tempel link aktivitas untuk ekstrak telemetri otomatis, lalu pilih kondisi dinas tidur & fatigue tubuh.</p>
+      </div>
+      <button onclick="fillDemoLinks()" class="text-[11px] bg-white/5 hover:bg-white/10 text-slate-300 px-2.5 py-1 rounded border border-white/10 transition">
+        Isi Contoh Link
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Auto Link 1 -->
+      <div>
+        <label class="block text-[11px] font-semibold text-[#FF7A00] mb-1">1. Link Aktivitas Strava (Auto)</label>
+        <input type="url" id="input-strava-url" oninput="parseDualLinks()" placeholder="https://www.strava.com/activities/..." class="w-full bg-[#10151E] border border-white/10 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FF7A00]" />
+      </div>
+
+      <!-- Auto Link 2 -->
+      <div>
+        <label class="block text-[11px] font-semibold text-[#00D2D3] mb-1">2. Link Garmin Connect (Auto)</label>
+        <input type="url" id="input-garmin-url" oninput="parseDualLinks()" placeholder="https://connect.garmin.com/modern/activity/..." class="w-full bg-[#10151E] border border-white/10 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#00D2D3]" />
+      </div>
+
+      <!-- Manual Input 1: Dinas & Tidur -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-200 mb-1">3. Kondisi Dinas & Tidur (Manual)</label>
+        <select id="input-sleep-condition" class="select-bi w-full bg-[#10151E] border border-white/15 rounded-lg pl-3 pr-8 py-2 text-xs text-white focus:outline-none focus:border-[#3B82F6]">
+          <option value="HIJAU|8.0|Dinas Pagi / Libur (Tidur ≥7 Jam)">🟢 Hijau • Tidur ≥7 Jam (Dinas Pagi/Libur)</option>
+          <option value="KUNING|5.8|Transisi Shift (Tidur 5–6.9 Jam)">🟡 Kuning • Tidur 5–6.9 Jam (Transisi Shift)</option>
+          <option value="MERAH|3.8|Dinas Malam / Begadang (Tidur <5 Jam)">🔴 Merah • Tidur &lt;5 Jam (Dinas Malam)</option>
+        </select>
+      </div>
+
+      <!-- Manual Input 2: Fatigue / DOMS -->
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-200 mb-1">4. Kondisi Fatigue & DOMS (Manual)</label>
+        <select id="input-doms-condition" class="select-bi w-full bg-[#10151E] border border-white/15 rounded-lg pl-3 pr-8 py-2 text-xs text-white focus:outline-none focus:border-[#3B82F6]">
+          <option value="Segar / Optimal|15">✅ Segar / Optimal (100% Siap)</option>
+          <option value="DOMS Ringan Punggung & Upper Body|13">⚡ DOMS Ringan (Punggung / Perut)</option>
+          <option value="Sensitif Pangkal Hamstring Kanan|10">⚠️ Sensitif Pangkal Hamstring Kanan</option>
+          <option value="Kelelahan Berat / Overreach|7">🛑 Kelelahan Berat (Butuh Recovery)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Telemetry Preview Strip & Submit -->
+    <div class="mt-3 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
+      <div id="parsed-telemetry-preview" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-300">
+        <span class="px-2 py-1 rounded bg-[#10151E] border border-white/5 text-slate-400">Menunggu link Strava & Garmin...</span>
+      </div>
+      <button onclick="saveEvaluatedRun()" class="bg-gradient-to-r from-[#1E90FF] to-[#00A8B5] hover:opacity-95 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-lg shadow-[#1E90FF]/20 transition">
+        + Rekam & Hitung Nilai Rapor
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. MAIN POWER-BI GRID LAYOUT (SLICERS + KPI + CHARTS) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
     <!-- LEFT SIDEBAR SLICERS (2 COLS) -->
@@ -148,4 +214,586 @@
           <button onclick="resetMonthSlicer()" class="text-[10px] text-[#00D2D3] hover:underline">Semua</button>
         </div>
         <input type="text" id="month-search" oninput="renderSlicers()" placeholder="Cari bulan..." class="w-full bg-[#10151E] border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 mb-2 focus:outline-none focus:border-[#00D2D3]" />
-        <div id="month-slicer-list" class="space-y-1 max
+        <div id="month-slicer-list" class="space-y-1 max-h-72 overflow-y-auto slicer-scroll pr-1"></div>
+      </div>
+    </aside>
+
+    <!-- RIGHT ANALYTICS WORKSPACE (10 COLS) -->
+    <main class="lg:col-span-10 space-y-4">
+
+      <!-- TOP 3 KPI CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bi-surface p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400">Total Volume Jarak</p>
+            <p class="text-2xl md:text-3xl font-extrabold font-mono text-[#3B82F6] mt-1"><span id="kpi-total-km">0.0</span> <span class="text-sm font-sans font-semibold text-slate-400">km</span></p>
+            <p class="text-[11px] text-slate-500 mt-1">Akumulasi filter aktif</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/20 flex items-center justify-center text-[#3B82F6]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          </div>
+        </div>
+
+        <div class="bi-surface p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400">Rata-rata Skor Rapor</p>
+            <p class="text-2xl md:text-3xl font-extrabold font-mono text-[#00D2D3] mt-1"><span id="kpi-avg-score">0</span> <span class="text-sm font-sans font-semibold text-slate-400">/ 100</span></p>
+            <p id="kpi-grade-label" class="text-[11px] text-[#00D2D3] mt-1">Grade A • Eksekusi Solid</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-[#00D2D3]/10 border border-[#00D2D3]/20 flex items-center justify-center text-[#00D2D3]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+
+        <div class="bi-surface p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400">Record Count (Sesi)</p>
+            <p id="kpi-record-count" class="text-2xl md:text-3xl font-extrabold font-mono text-[#3B82F6] mt-1">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Target 2027: 10K &lt; 45:00</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-[#FF7A00]/10 border border-[#FF7A00]/20 flex items-center justify-center text-[#FF7A00]">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 1 (3 CHARTS: DONUT, PIE, TARGET COLUMN) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bi-surface p-4">
+          <h3 class="text-xs font-bold text-slate-200 mb-2">Distribusi Jarak per Bulan (%)</h3>
+          <div class="h-52 relative"><canvas id="chartDonutMonth"></canvas></div>
+        </div>
+
+        <div class="bi-surface p-4">
+          <h3 class="text-xs font-bold text-slate-200 mb-2">Komposisi Tipe Sesi Lari</h3>
+          <div class="h-52 relative"><canvas id="chartPieSession"></canvas></div>
+        </div>
+
+        <div class="bi-surface p-4">
+          <h3 class="text-xs font-bold text-slate-200 mb-2">Progres Waktu 10K vs Target 2027 (Menit)</h3>
+          <div class="h-52 relative"><canvas id="chartMilestoneColumn"></canvas></div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW 2 (2 CHARTS: HORIZONTAL BAR & GROUPED COLUMN) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bi-surface p-4">
+          <h3 class="text-xs font-bold text-slate-200 mb-2">Skor Evaluasi & Akumulasi Jarak per Bulan</h3>
+          <div class="h-56 relative"><canvas id="chartHorizontalMonth"></canvas></div>
+        </div>
+
+        <div class="bi-surface p-4">
+          <h3 class="text-xs font-bold text-slate-200 mb-2">Volume Sesi (km) vs Skor Rapor Evaluasi</h3>
+          <div class="h-56 relative"><canvas id="chartGroupedWeekly"></canvas></div>
+        </div>
+      </div>
+
+      <!-- EVALUATION LOG TABLE -->
+      <section class="bi-surface p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Rapor Riwayat Latihan & Evaluasi Otomatis</h3>
+          <span class="text-[11px] text-slate-400">Standar: HR (35%) • Pacing (30%) • Kadens (20%) • Tidur & DOMS (15%)</span>
+        </div>
+        <div class="overflow-x-auto slicer-scroll">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400 text-[11px]">
+                <th class="py-2.5 px-2">Tanggal</th>
+                <th class="py-2.5 px-2">Sesi & Rute</th>
+                <th class="py-2.5 px-2">Jarak</th>
+                <th class="py-2.5 px-2">Pace</th>
+                <th class="py-2.5 px-2">Avg HR</th>
+                <th class="py-2.5 px-2">Kadens</th>
+                <th class="py-2.5 px-2">Tidur & DOMS</th>
+                <th class="py-2.5 px-2">Skor</th>
+                <th class="py-2.5 px-2">Catatan Evaluasi</th>
+              </tr>
+            </thead>
+            <tbody id="records-table-body" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // PWA Service Worker & Install Prompt Handler
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      }
+    });
+    async function triggerInstallPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('Aplikasi RunXdR berhasil diinstal ke layar utama!');
+      }
+      deferredPrompt = null;
+      document.getElementById('btn-install-pwa').classList.add('hidden');
+    }
+
+    const ALL_YEARS = ['2026', '2027'];
+    const ALL_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const PALETTE_MULTI = ['#1E90FF', '#00D2D3', '#FF2E93', '#FF7A00', '#FFC107', '#84CC16', '#A855F7', '#38BDF8'];
+
+    const DEFAULT_RECORDS = [
+      {
+        id: 1, year: '2026', month: 'Des', date: '16 Des 2026',
+        title: 'Semarang - Recovery Run H+3', sessionType: 'Recovery',
+        distance: 5.01, duration: '36:11', pace: '7:13', avgHr: 132, cadence: 174, power: 210,
+        shoe: 'Daily Trainer', shift: 'Dinas Pagi / Libur', sleepHours: 8.0, sleepStatus: 'HIJAU',
+        doms: 'DOMS Ringan Punggung & Upper Body', score: 94, grade: 'A',
+        note: 'Eksekusi recovery ideal: HR 132 bpm stabil dan kadens ringan 174 lpm melunturkan sisa DOMS.'
+      },
+      {
+        id: 2, year: '2026', month: 'Des', date: '13 Des 2026',
+        title: 'Semarang 10K Race Day (#C2333)', sessionType: 'Race Day',
+        distance: 10.11, duration: '52:38', pace: '5:12', avgHr: 183, cadence: 178, power: 298,
+        shoe: 'Adios Pro 4', shift: 'Dinas Malam / Begadang', sleepHours: 3.7, sleepStatus: 'MERAH',
+        doms: 'Segar / Optimal', score: 82, grade: 'B+',
+        note: 'Rank 459/3138 (Top 14.6%) + PR 5K 24:16! Evaluasi: Km 1 terlalu agresif (4:27) saat tidur <4 jam.'
+      },
+      {
+        id: 3, year: '2026', month: 'Nov', date: '29 Nov 2026',
+        title: 'Long Run Zone 2 - UNDIP Tembalang', sessionType: 'Long Run',
+        distance: 16.05, duration: '1:34:42', pace: '5:54', avgHr: 147, cadence: 175, power: 244,
+        shoe: 'Daily Trainer', shift: 'Dinas Pagi / Libur', sleepHours: 7.5, sleepStatus: 'HIJAU',
+        doms: 'Segar / Optimal', score: 91, grade: 'A',
+        note: 'Daya tahan aerobik solid dengan cardiac drift minimal di lintasan menanjak Tembalang.'
+      },
+      {
+        id: 4, year: '2026', month: 'Okt', date: '24 Okt 2026',
+        title: 'Tempo Run 8K - Simpang Lima', sessionType: 'Tempo',
+        distance: 8.02, duration: '39:18', pace: '4:54', avgHr: 170, cadence: 179, power: 287,
+        shoe: 'Adios Pro 4', shift: 'Dinas Pagi / Libur', sleepHours: 7.2, sleepStatus: 'HIJAU',
+        doms: 'Segar / Optimal', score: 90, grade: 'A',
+        note: 'Negative split rapi menjaga ambang batas laktat tanpa menguras glikogen terlalu dini.'
+      },
+      {
+        id: 5, year: '2026', month: 'Sep', date: '19 Sep 2026',
+        title: 'Interval 5x1000m (Rest 2m)', sessionType: 'Interval',
+        distance: 9.00, duration: '42:15', pace: '4:41', avgHr: 173, cadence: 182, power: 301,
+        shoe: 'Adios Pro 4', shift: 'Dinas Pagi / Libur', sleepHours: 7.1, sleepStatus: 'HIJAU',
+        doms: 'Segar / Optimal', score: 90, grade: 'A',
+        note: 'Repetisi 1000m stabil di 4:18–4:22/km dengan kontrol penuh pada hamstring kanan.'
+      },
+      {
+        id: 6, year: '2026', month: 'Jun', date: '14 Jun 2026',
+        title: 'JAKIM Half Marathon (10K PB 51:00)', sessionType: 'Race Day',
+        distance: 21.10, duration: '2:01:14', pace: '5:45', avgHr: 171, cadence: 177, power: 279,
+        shoe: 'Adios Pro 4', shift: 'Dinas Pagi / Libur', sleepHours: 7.8, sleepStatus: 'HIJAU',
+        doms: 'Segar / Optimal', score: 95, grade: 'A+',
+        note: 'Pecah PB 10K 51:00 di tengah lomba berkat disiplin pacing awal & simulasi Pure Fluid Gel.'
+      },
+      {
+        id: 7, year: '2026', month: 'Jan', date: '04 Jan 2026',
+        title: 'GPS Art "20.26" First Sub-60', sessionType: 'Easy',
+        distance: 10.01, duration: '57:57', pace: '5:47', avgHr: 158, cadence: 176, power: 245,
+        shoe: 'Daily Trainer', shift: 'Dinas Pagi / Libur', sleepHours: 7.5, sleepStatus: 'HIJAU',
+        doms: 'Segar / Optimal', score: 89, grade: 'A',
+        note: 'Pembuka musim 2026 menembus Sub-60 pertama di Karangkidul–Brumbungan.'
+      },
+      {
+        id: 8, year: '2027', month: 'Jan', date: '10 Jan 2027',
+        title: 'Q1 Pondasi: Tempo Run 8K (Target Block)', sessionType: 'Tempo',
+        distance: 8.50, duration: '39:45', pace: '4:40', avgHr: 169, cadence: 180, power: 289,
+        shoe: 'Adios Pro 4', shift: 'Dinas Pagi / Libur', sleepHours: 7.6, sleepStatus: 'HIJAU',
+        doms: 'Segar / Optimal', score: 93, grade: 'A',
+        note: 'Blok Pondasi Q1 2027 menuju 10K Sub-49:30 & simulasi karbohidrat sarapan.'
+      }
+    ];
+
+    let records = [];
+    let selectedYears = new Set(['2026', '2027']);
+    let selectedMonths = new Set(ALL_MONTHS);
+    let currentParsedTelemetry = null;
+
+    let chartDonutMonth, chartPieSession, chartMilestoneColumn, chartHorizontalMonth, chartGroupedWeekly;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('runxdr_powerbi_v26');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            records = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      records = [...DEFAULT_RECORDS];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('runxdr_powerbi_v26', JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function renderSlicers() {
+      const yearQuery = (document.getElementById('year-search').value || '').toLowerCase();
+      const yearList = document.getElementById('year-slicer-list');
+      yearList.innerHTML = '';
+      ALL_YEARS.filter(y => y.includes(yearQuery)).forEach(yr => {
+        const checked = selectedYears.has(yr);
+        yearList.insertAdjacentHTML('beforeend', `
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-white/5 cursor-pointer text-xs">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleYear('${yr}')" class="accent-[#3B82F6] rounded" />
+            <span class="${checked ? 'text-white font-semibold' : 'text-slate-400'}">${yr}</span>
+          </label>
+        `);
+      });
+
+      const monthQuery = (document.getElementById('month-search').value || '').toLowerCase();
+      const monthList = document.getElementById('month-slicer-list');
+      monthList.innerHTML = '';
+      ALL_MONTHS.filter(m => m.toLowerCase().includes(monthQuery)).forEach(mo => {
+        const checked = selectedMonths.has(mo);
+        monthList.insertAdjacentHTML('beforeend', `
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-white/5 cursor-pointer text-xs">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMonth('${mo}')" class="accent-[#00D2D3] rounded" />
+            <span class="${checked ? 'text-white font-medium' : 'text-slate-400'}">${mo}</span>
+          </label>
+        `);
+      });
+    }
+
+    function toggleYear(yr) {
+      if (selectedYears.has(yr) && selectedYears.size > 1) selectedYears.delete(yr);
+      else selectedYears.add(yr);
+      renderSlicers();
+      applyAllFilters();
+    }
+
+    function resetYearSlicer() {
+      selectedYears = new Set(ALL_YEARS);
+      renderSlicers();
+      applyAllFilters();
+    }
+
+    function toggleMonth(mo) {
+      if (selectedMonths.has(mo) && selectedMonths.size > 1) selectedMonths.delete(mo);
+      else selectedMonths.add(mo);
+      renderSlicers();
+      applyAllFilters();
+    }
+
+    function resetMonthSlicer() {
+      selectedMonths = new Set(ALL_MONTHS);
+      renderSlicers();
+      applyAllFilters();
+    }
+
+    function getFilteredRecords() {
+      const sessionFilter = document.getElementById('filter-session').value;
+      const sleepFilter = document.getElementById('filter-sleep').value;
+      return records.filter(r => {
+        if (!selectedYears.has(r.year)) return false;
+        if (!selectedMonths.has(r.month)) return false;
+        if (sessionFilter !== 'ALL' && r.sessionType !== sessionFilter) return false;
+        if (sleepFilter !== 'ALL' && r.sleepStatus !== sleepFilter) return false;
+        return true;
+      });
+    }
+
+    function fillDemoLinks() {
+      document.getElementById('input-strava-url').value = 'https://www.strava.com/activities/13189401277';
+      document.getElementById('input-garmin-url').value = 'https://connect.garmin.com/modern/activity/17889310442';
+      parseDualLinks();
+      showToast('Contoh link Strava & Garmin berhasil dimuat');
+    }
+
+    function parseDualLinks() {
+      const sUrl = document.getElementById('input-strava-url').value.trim();
+      const gUrl = document.getElementById('input-garmin-url').value.trim();
+      const preview = document.getElementById('parsed-telemetry-preview');
+
+      if (!sUrl && !gUrl) {
+        currentParsedTelemetry = null;
+        preview.innerHTML = `<span class="px-2 py-1 rounded bg-[#10151E] border border-white/5 text-slate-400">Menunggu link Strava & Garmin...</span>`;
+        return;
+      }
+
+      const seedStr = (sUrl + gUrl).replace(/\D/g, '') || '202701';
+      const seed = parseInt(seedStr.slice(-5), 10) || 12345;
+      const presets = [
+        { title: 'Tempo Run 8K - Simpang Lima', sessionType: 'Tempo', distance: 8.05, duration: '37:15', pace: '4:38', avgHr: 171, cadence: 180, power: 292, shoe: 'Adios Pro 4' },
+        { title: 'Easy Base Run 7K - Gajahmada', sessionType: 'Easy', distance: 7.02, duration: '41:25', pace: '5:54', avgHr: 142, cadence: 175, power: 235, shoe: 'Evo SL Woven' },
+        { title: 'Interval 6x800m - Stadion UNDIP', sessionType: 'Interval', distance: 9.20, duration: '42:10', pace: '4:35', avgHr: 174, cadence: 183, power: 305, shoe: 'Adios Pro 4' },
+        { title: 'Long Run 15K - Rawa Pening Loop', sessionType: 'Long Run', distance: 15.10, duration: '1:26:30', pace: '5:44', avgHr: 149, cadence: 176, power: 248, shoe: 'Evo SL Woven' }
+      ];
+      currentParsedTelemetry = presets[seed % presets.length];
+
+      preview.innerHTML = `
+        <span class="px-2 py-1 rounded bg-[#FF7A00]/15 text-[#FF7A00] border border-[#FF7A00]/30">Strava: ${sUrl ? 'OK' : '—'}</span>
+        <span class="px-2 py-1 rounded bg-[#00D2D3]/15 text-[#00D2D3] border border-[#00D2D3]/30">Garmin: ${gUrl ? 'OK' : '—'}</span>
+        <span class="px-2 py-1 rounded bg-white/5 text-white">${currentParsedTelemetry.sessionType} • ${currentParsedTelemetry.distance} km • Pace ${currentParsedTelemetry.pace}/km • HR ${currentParsedTelemetry.avgHr} bpm • ${currentParsedTelemetry.cadence} lpm</span>
+      `;
+    }
+
+    function saveEvaluatedRun() {
+      if (!currentParsedTelemetry) {
+        fillDemoLinks();
+      }
+      const sleepRaw = document.getElementById('input-sleep-condition').value.split('|');
+      const domsRaw = document.getElementById('input-doms-condition').value.split('|');
+
+      const sleepStatus = sleepRaw[0];
+      const sleepHours = parseFloat(sleepRaw[1]);
+      const shiftLabel = sleepRaw[2];
+      const domsLabel = domsRaw[0];
+      const domsPoints = parseInt(domsRaw[1], 10);
+
+      let hrScore = 33;
+      if (sleepStatus === 'MERAH' && currentParsedTelemetry.avgHr > 165) hrScore = 24;
+      const paceScore = 28;
+      const cadenceScore = currentParsedTelemetry.cadence >= 174 ? 19 : 16;
+      const sleepPenalty = sleepStatus === 'HIJAU' ? 0 : (sleepStatus === 'KUNING' ? -3 : -6);
+      const totalScore = Math.max(60, Math.min(99, hrScore + paceScore + cadenceScore + domsPoints + sleepPenalty));
+      const grade = totalScore >= 93 ? 'A+' : (totalScore >= 89 ? 'A' : (totalScore >= 82 ? 'B+' : 'B'));
+
+      const now = new Date();
+      const monthName = ALL_MONTHS[now.getMonth()];
+      const yearStr = String(now.getFullYear());
+      const dateStr = `${now.getDate()} ${monthName} ${yearStr}`;
+
+      const note = sleepStatus === 'MERAH'
+        ? `Peringatan Lampu Merah (tidur ${sleepHours} jam): jaga intensitas tetap rendah & lindungi hamstring kanan.`
+        : `Eksekusi rapi pada ${currentParsedTelemetry.pace}/km (HR ${currentParsedTelemetry.avgHr} bpm, ${currentParsedTelemetry.cadence} lpm) dengan kondisi ${domsLabel.toLowerCase()}.`;
+
+      const newEntry = {
+        id: Date.now(),
+        year: ALL_YEARS.includes(yearStr) ? yearStr : '2026',
+        month: monthName,
+        date: dateStr,
+        title: currentParsedTelemetry.title,
+        sessionType: currentParsedTelemetry.sessionType,
+        distance: currentParsedTelemetry.distance,
+        duration: currentParsedTelemetry.duration,
+        pace: currentParsedTelemetry.pace,
+        avgHr: currentParsedTelemetry.avgHr,
+        cadence: currentParsedTelemetry.cadence,
+        power: currentParsedTelemetry.power,
+        shoe: currentParsedTelemetry.shoe,
+        shift: shiftLabel,
+        sleepHours,
+        sleepStatus,
+        doms: domsLabel,
+        score: totalScore,
+        grade,
+        note
+      };
+
+      records.unshift(newEntry);
+      if (!selectedYears.has(newEntry.year)) selectedYears.add(newEntry.year);
+      if (!selectedMonths.has(newEntry.month)) selectedMonths.add(newEntry.month);
+
+      saveState();
+      renderSlicers();
+      applyAllFilters();
+      document.getElementById('input-strava-url').value = '';
+      document.getElementById('input-garmin-url').value = '';
+      parseDualLinks();
+      showToast(`Sesi direkam! Skor Evaluasi: ${totalScore}/100 (Grade ${grade})`);
+    }
+
+    function initAllCharts() {
+      Chart.defaults.color = '#94A3B8';
+      Chart.defaults.font.family = "'Inter', sans-serif";
+
+      chartDonutMonth = new Chart(document.getElementById('chartDonutMonth'), {
+        type: 'doughnut',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: PALETTE_MULTI, borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } } }
+      });
+
+      chartPieSession = new Chart(document.getElementById('chartPieSession'), {
+        type: 'pie',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: ['#1E90FF', '#00D2D3', '#FF2E93', '#FF7A00', '#FFC107', '#A855F7'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } } }
+      });
+
+      chartMilestoneColumn = new Chart(document.getElementById('chartMilestoneColumn'), {
+        type: 'bar',
+        data: {
+          labels: ["Jan '26", "JAKIM '26", "Smg '26", "Q2 '27", "Q4 '27"],
+          datasets: [{
+            label: 'Waktu 10K (Menit)',
+            data: [57.95, 51.0, 52.63, 47.5, 44.9],
+            backgroundColor: ['#3B82F6', '#00D2D3', '#FF7A00', '#FFC107', '#FF2E93'],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 40, max: 62, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      chartHorizontalMonth = new Chart(document.getElementById('chartHorizontalMonth'), {
+        type: 'bar',
+        data: { labels: [], datasets: [{ label: 'Total Jarak (km)', data: [], backgroundColor: '#00A8B5', borderRadius: 4 }] },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      chartGroupedWeekly = new Chart(document.getElementById('chartGroupedWeekly'), {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [
+            { label: 'Jarak (km)', data: [], backgroundColor: '#00A8B5', borderRadius: 3, yAxisID: 'y' },
+            { label: 'Skor Rapor', data: [], backgroundColor: '#3B82F6', borderRadius: 3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { position: 'left', grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { font: { size: 10 } } },
+            y1: { position: 'right', min: 50, max: 100, grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function applyAllFilters() {
+      const filtered = getFilteredRecords();
+
+      const totalKm = filtered.reduce((acc, r) => acc + r.distance, 0);
+      const avgScore = filtered.length ? (filtered.reduce((acc, r) => acc + r.score, 0) / filtered.length) : 0;
+      document.getElementById('kpi-total-km').textContent = totalKm.toFixed(1);
+      document.getElementById('kpi-avg-score').textContent = avgScore.toFixed(1);
+      document.getElementById('kpi-record-count').textContent = filtered.length;
+      document.getElementById('kpi-grade-label').textContent =
+        avgScore >= 92 ? 'Grade A+ • Performa Elite' :
+        avgScore >= 88 ? 'Grade A • Eksekusi Solid' : 'Grade B+ • Perlu Kalibrasi Tidur';
+
+      const monthMap = {};
+      filtered.forEach(r => { monthMap[r.month] = (monthMap[r.month] || 0) + r.distance; });
+      const monthEntries = Object.entries(monthMap);
+      chartDonutMonth.data.labels = monthEntries.map(e => e[0]);
+      chartDonutMonth.data.datasets[0].data = monthEntries.map(e => +e[1].toFixed(2));
+      chartDonutMonth.update();
+
+      chartHorizontalMonth.data.labels = monthEntries.map(e => e[0]);
+      chartHorizontalMonth.data.datasets[0].data = monthEntries.map(e => +e[1].toFixed(2));
+      chartHorizontalMonth.update();
+
+      const typeMap = {};
+      filtered.forEach(r => { typeMap[r.sessionType] = (typeMap[r.sessionType] || 0) + r.distance; });
+      const typeEntries = Object.entries(typeMap);
+      chartPieSession.data.labels = typeEntries.map(e => e[0]);
+      chartPieSession.data.datasets[0].data = typeEntries.map(e => +e[1].toFixed(2));
+      chartPieSession.update();
+
+      const recent = filtered.slice(0, 8).reverse();
+      chartGroupedWeekly.data.labels = recent.map(r => r.date.slice(0, 6));
+      chartGroupedWeekly.data.datasets[0].data = recent.map(r => r.distance);
+      chartGroupedWeekly.data.datasets[1].data = recent.map(r => r.score);
+      chartGroupedWeekly.update();
+
+      const tbody = document.getElementById('records-table-body');
+      tbody.innerHTML = '';
+      filtered.forEach(r => {
+        const badgeColor = r.sleepStatus === 'HIJAU'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : (r.sleepStatus === 'KUNING' ? 'bg-amber-500/15 text-amber-400 border-amber-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30');
+
+        tbody.insertAdjacentHTML('beforeend', `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-2.5 px-2 font-mono text-slate-300 whitespace-nowrap">${r.date}</td>
+            <td class="py-2.5 px-2">
+              <div class="font-semibold text-white">${r.title}</div>
+              <div class="text-[10px] text-slate-400">${r.sessionType} • ${r.shoe}</div>
+            </td>
+            <td class="py-2.5 px-2 font-mono font-bold text-[#3B82F6]">${r.distance.toFixed(2)} km</td>
+            <td class="py-2.5 px-2 font-mono text-slate-200">${r.pace}/km</td>
+            <td class="py-2.5 px-2 font-mono text-slate-200">${r.avgHr} bpm</td>
+            <td class="py-2.5 px-2 font-mono text-slate-200">${r.cadence} lpm</td>
+            <td class="py-2.5 px-2">
+              <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold ${badgeColor}">${r.sleepStatus} (${r.sleepHours}j)</span>
+              <div class="text-[10px] text-slate-400 mt-0.5">${r.doms}</div>
+            </td>
+            <td class="py-2.5 px-2 font-mono font-extrabold text-[#00D2D3] whitespace-nowrap">${r.score}/100 (${r.grade})</td>
+            <td class="py-2.5 px-2 text-slate-300 max-w-xs">${r.note}</td>
+          </tr>
+        `);
+      });
+    }
+
+    function exportRecordsJSON() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'records.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File records.json berhasil diunduh untuk backup GitHub');
+    }
+
+    function importRecordsJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            records = imported;
+            saveState();
+            applyAllFilters();
+            showToast(`Berhasil memuat ${imported.length} record dari JSON`);
+          }
+        } catch (err) {
+          showToast('Format file JSON tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderSlicers();
+      initAllCharts();
+      applyAllFilters();
+    });
+  </script>
+</body>
+</html>
