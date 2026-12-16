@@ -1,0 +1,19 @@
+{
+  "name": "RunXdR Analytics",
+  "short_name": "RunXdR",
+  "description": "Performance, Auto-Telemetry & Evaluation Dashboard by Dede Romadoni",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0E14",
+  "theme_color": "#0B0E14",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
